@@ -1,0 +1,4 @@
+# Para Apache/Laragon: manda todo a index.php
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(.*)$ index.php?r=$1 [QSA,L]
