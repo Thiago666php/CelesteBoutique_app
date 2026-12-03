@@ -137,7 +137,9 @@ function producto(array $p): array
     if ($base === '') {
         // La API sirve la foto: index.php?r=img&f=productos/x.jpg
         $https = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
-        $base = ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . ($_SERVER['SCRIPT_NAME'] ?? '/index.php') . '?r=img&f=';
+        $base = getenv('PUBLIC_URL')
+            ? rtrim((string) getenv('PUBLIC_URL'), '/') . '/index.php?r=img&f='
+            : ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . ($_SERVER['SCRIPT_NAME'] ?? '/index.php') . '?r=img&f=';
     }
     $version = $p['updated_at'] ? '&v=' . strtotime((string) $p['updated_at']) : '';
     return [
@@ -205,9 +207,14 @@ $base   = $id2 ? implode('/', array_slice($seg, 0, -1)) : $ruta; // p. ej. "vent
 
 // Fotos de productos (públicas, como /storage en Laravel)
 if ($ruta === 'img') {
-    $dir = realpath((string) $config['imagenes_dir']);
-    $f = $dir ? realpath($dir . '/' . ltrim((string) ($_GET['f'] ?? ''), '/')) : false;
-    if (!$dir || !$f || !str_starts_with($f, $dir . DIRECTORY_SEPARATOR) || !is_file($f)) { http_response_code(404); exit; }
+    // Busca primero en la carpeta de fotos subidas y luego en las extra (solo lectura).
+    $f = false;
+    foreach (array_merge([$config['imagenes_dir']], $config['imagenes_extra'] ?? []) as $carpeta) {
+        $dir = realpath((string) $carpeta);
+        $c = $dir ? realpath($dir . '/' . ltrim((string) ($_GET['f'] ?? ''), '/')) : false;
+        if ($dir && $c && str_starts_with($c, $dir . DIRECTORY_SEPARATOR) && is_file($c)) { $f = $c; break; }
+    }
+    if (!$f) { http_response_code(404); exit; }
     $tipos = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif'];
     $mime = $tipos[strtolower(pathinfo($f, PATHINFO_EXTENSION))] ?? null;
     if (!$mime) { http_response_code(404); exit; }
@@ -223,7 +230,9 @@ try {
     $db = new PDO(
         "mysql:host={$config['db_host']};port={$config['db_port']};dbname={$config['db_name']};charset=utf8mb4",
         $config['db_user'], $config['db_pass'],
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 3]
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]
+            + (!empty($config['db_ssl']) && defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')
+                ? [PDO::MYSQL_ATTR_SSL_CA => '', PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => false] : [])
     );
     // Lee y escribe las fechas tal como las guarda Laravel (por defecto UTC),
     // sin que MySQL las convierta a la hora del servidor.

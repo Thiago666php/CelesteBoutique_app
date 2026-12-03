@@ -42,10 +42,33 @@ $config = [
 
     // Tamaño máximo de una foto subida desde la app (MB).
     'foto_max_mb' => 6,
+
+    // Carpetas extra donde buscar fotos (solo lectura), p. ej. las que vienen
+    // incluidas en el paquete publicado.
+    'imagenes_extra' => [],
+
+    // Conexión MySQL con TLS (Wasmer Edge lo exige).
+    'db_ssl' => false,
 ];
 
 if (file_exists(__DIR__ . '/config.local.php')) {
     $config = array_merge($config, require __DIR__ . '/config.local.php');
+}
+
+// En la nube (Wasmer Edge) la base y las claves llegan por variables de entorno.
+if (getenv('DB_HOST')) {
+    $config['db_host'] = getenv('DB_HOST');
+    $config['db_port'] = getenv('DB_PORT') ?: '3306';
+    $config['db_name'] = getenv('DB_NAME');
+    $config['db_user'] = getenv('DB_USERNAME');
+    $config['db_pass'] = getenv('DB_PASSWORD') ?: '';
+    $config['db_ssl']  = true;
+}
+if (getenv('APP_SECRET')) $config['secret'] = getenv('APP_SECRET');
+if (getenv('FOTOS_DIR')) {
+    // Las fotos nuevas van al volumen persistente; las incluidas siguen visibles.
+    $config['imagenes_extra'][] = $config['imagenes_dir'];
+    $config['imagenes_dir'] = getenv('FOTOS_DIR');
 }
 
 return $config;

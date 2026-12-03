@@ -59,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final anterior = Api.i.servidor;
     final ok = await Api.i.buscarYConectar();
     if (ok && mounted && Api.i.servidor != anterior) {
-      avisar(context, 'Servidor reconectado en ${Api.i.servidor}');
+      avisar(context, 'Conexión restablecida');
     }
   }
 
@@ -124,12 +124,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
             ),
           ),
-          if (!kIsWeb)
-            IconButton(
-              onPressed: () => mostrarConfiguracionServidor(context),
-              icon: const Icon(Icons.dns_outlined),
-              tooltip: 'Servidor',
-            ),
           IconButton(onPressed: _salir, icon: const Icon(Icons.logout), tooltip: 'Cerrar sesión'),
         ],
       ),

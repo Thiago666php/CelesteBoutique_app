@@ -11,6 +11,18 @@ sistema-boutique-app/
 └── android/, linux/
 ```
 
+## 0. En internet (Wasmer) — recomendado
+
+- **Web:** https://celeste-boutique.wasmer.app
+- **App Android:** instala `CelesteBoutique.apk`; se conecta sola a la
+  dirección pública (funciona con datos móviles o cualquier wifi).
+- Base MySQL administrada por Wasmer (región fr-roub1); las fotos nuevas se
+  guardan en un volumen persistente (`/data/fotos`).
+- Para publicar cambios: `./publicar_wasmer.sh` (arma la carpeta
+  `despliegue/` sin claves locales y ejecuta `wasmer deploy`).
+- Panel: https://wasmer.io/apps/angelnicolasabrilq/celeste-boutique (ahí
+  está el botón *DB Explorer* para ver la base).
+
 ## 1. Encender todo (un solo comando)
 
 ```bash
@@ -42,11 +54,11 @@ administrador).
 
 ### Usuarios de acceso
 
-| Rol | Correo | Contraseña |
-|---|---|---|
-| Administrador | admin@celeste.app | CelesteAdmin2026 |
-| Cajero | cajero@celeste.app | CelesteCaja2026 |
-| Bodeguero | bodega@celeste.app | CelesteBodega2026 |
+Hay un usuario por rol: `admin@celeste.app`, `cajero@celeste.app` y
+`bodega@celeste.app`. **Las contraseñas no se guardan en este repositorio**:
+`./iniciar.sh` las genera y las muestra la primera vez (o puedes fijarlas con
+`CLAVE_ADMIN=... CLAVE_CAJERO=... CLAVE_BODEGA=... ./iniciar.sh`). Cámbialas
+desde la app en Admin → Usuarios.
 
 Los usuarios que ya venían en `vase.sql` (papoi@gmail.com, cajero@celeste.com,
 bodeguero@celeste.com) siguen con sus contraseñas de Laravel. Cambia estas

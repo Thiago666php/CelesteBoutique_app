@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../api.dart';
@@ -216,7 +215,9 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                         children: [
                                           SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
                                           SizedBox(width: 8),
-                                          Text('Buscando servidor en la red…', style: TextStyle(color: Colors.grey, fontSize: 13)),
+                                          Flexible(
+                                            child: Text('Conectando…', style: TextStyle(color: Colors.grey, fontSize: 13)),
+                                          ),
                                         ],
                                       ),
                                     )
@@ -234,18 +235,16 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                       child: Column(
                                         children: [
                                           Text(
-                                            'No pudimos conectar con el servidor.',
+                                            'No pudimos conectar con el sistema.',
                                             textAlign: TextAlign.center,
                                             style: TextStyle(color: Colors.orange.shade900, fontWeight: FontWeight.w600, fontSize: 13),
                                           ),
-                                          if (!kIsWeb) ...[
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              'Intentando en ${Api.i.servidor}\nRevisa que estés en la wifi de la tienda y que ./iniciar.sh esté activo en el PC.',
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(color: Colors.orange.shade800, fontSize: 12),
-                                            ),
-                                          ],
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            'Revisa tu conexión a internet o la wifi de la tienda.',
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(color: Colors.orange.shade800, fontSize: 12),
+                                          ),
                                           const SizedBox(height: 6),
                                           Wrap(
                                             spacing: 4,
@@ -254,30 +253,14 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                               TextButton.icon(
                                                 onPressed: _conectar,
                                                 icon: const Icon(Icons.refresh, size: 18),
-                                                label: const Text('Buscar de nuevo'),
+                                                label: const Text('Reintentar'),
                                               ),
-                                              if (!kIsWeb)
-                                                TextButton.icon(
-                                                  onPressed: _configurarServidor,
-                                                  icon: const Icon(Icons.settings_outlined, size: 18),
-                                                  label: const Text('Cambiar IP'),
-                                                ),
                                             ],
                                           ),
                                         ],
                                       ),
                                     )
-                                  : !kIsWeb
-                                  ? TextButton.icon(
-                                      key: const ValueKey('ok'),
-                                      onPressed: _configurarServidor,
-                                      icon: const Icon(Icons.dns_outlined, size: 16, color: Colors.grey),
-                                      label: Text(
-                                        'Servidor: ${Api.i.servidor.replaceFirst(RegExp(r'^https?://'), '')}',
-                                        style: const TextStyle(color: Colors.grey, fontSize: 12),
-                                      ),
-                                    )
-                                  : const SizedBox(key: ValueKey('ok-web'), height: 8),
+                                  : const SizedBox(key: ValueKey('ok'), height: 8),
                             ),
                           ],
                         ),

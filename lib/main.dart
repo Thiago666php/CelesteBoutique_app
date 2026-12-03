@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-import 'api.dart';1
+import 'api.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'util.dart';

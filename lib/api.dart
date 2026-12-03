@@ -39,7 +39,8 @@ class Api {
   static final Api i = Api._();
 
   /// Dirección por defecto: el PC en la red wifi (se cambia desde el login).
-  static const servidorPorDefecto = 'http://192.168.12.1:8000';
+  /// Servidor público en Wasmer Edge (funciona desde cualquier red con internet).
+  static const servidorPorDefecto = 'https://celeste-boutique.wasmer.app';
 
   /// Las pruebas automáticas la desactivan (no hay red real).
   static bool busquedaAutomatica = true;
@@ -91,6 +92,11 @@ class Api {
     if (_busquedaEnCurso != null) return _busquedaEnCurso!;
     final f = () async {
       if (await probar()) return true;
+      // Servidor público en internet (Wasmer): sirve desde cualquier red.
+      if (servidor != servidorPorDefecto && await probar(servidorPorDefecto)) {
+        await guardarServidor(servidorPorDefecto);
+        return true;
+      }
       return (await buscarServidor(progreso: progreso)) != null;
     }();
     _busquedaEnCurso = f;
@@ -236,11 +242,7 @@ class Api {
         );
       }
       if (m.contains('unreachable') || m.contains('no route') || m.contains('inalcanzable')) {
-        throw ApiException(
-          'No hay conexión con ${_etiquetaServidor()}. Revisa que estés en la wifi de la tienda.',
-          null,
-          true,
-        );
+        throw ApiException('No hay conexión con ${_etiquetaServidor()}. Revisa que estés en la wifi de la tienda.', null, true);
       }
       if (m.contains('lookup') || m.contains('host')) {
         throw ApiException('No se pudo resolver ${_etiquetaServidor()}. Revisa tu wifi o la IP configurada.', null, true);

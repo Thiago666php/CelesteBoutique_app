@@ -133,28 +133,21 @@ Future<bool> mostrarConfiguracionServidor(BuildContext context) async {
                       label: Text(buscando ? 'Buscando…' : 'Buscar en la red'),
                     ),
                   ),
-                if (buscando && avance != null) ...[
-                  const SizedBox(height: 8),
-                  LinearProgressIndicator(value: avance),
-                ],
+                if (buscando && avance != null) ...[const SizedBox(height: 8), LinearProgressIndicator(value: avance)],
                 if (estado != null) ...[
                   const SizedBox(height: 10),
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: okEstado == null
-                          ? Marca.hielo
-                          : (okEstado! ? Colors.green.shade50 : Colors.red.shade50),
+                      color: okEstado == null ? Marca.hielo : (okEstado! ? Colors.green.shade50 : Colors.red.shade50),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       estado!,
                       style: TextStyle(
                         fontSize: 13,
-                        color: okEstado == null
-                            ? Marca.azul
-                            : (okEstado! ? Colors.green.shade800 : Colors.red.shade800),
+                        color: okEstado == null ? Marca.azul : (okEstado! ? Colors.green.shade800 : Colors.red.shade800),
                       ),
                     ),
                   ),
@@ -163,10 +156,7 @@ Future<bool> mostrarConfiguracionServidor(BuildContext context) async {
             ),
           ),
           actions: [
-            TextButton(
-              onPressed: buscando ? null : () => Navigator.pop(ctx),
-              child: const Text('Cerrar'),
-            ),
+            TextButton(onPressed: buscando ? null : () => Navigator.pop(ctx), child: const Text('Cerrar')),
             TextButton(
               onPressed: buscando
                   ? null
@@ -287,16 +277,11 @@ class _VistaErrorConexionState extends State<_VistaErrorConexion> {
     if (!mounted) return;
     setState(() => _buscando = false);
     if (ok) {
-      avisar(context, 'Conectado a ${Api.i.servidor}');
+      avisar(context, 'Conexión restablecida');
       widget.onReintentar();
     } else {
-      avisar(context, 'No se encontró el servidor en la red wifi.', error: true);
+      avisar(context, 'Sigue sin conexión. Revisa tu internet o la wifi.', error: true);
     }
-  }
-
-  Future<void> _configurar() async {
-    final cambiado = await mostrarConfiguracionServidor(context);
-    if (cambiado && mounted) widget.onReintentar();
   }
 
   @override
@@ -321,15 +306,11 @@ class _VistaErrorConexionState extends State<_VistaErrorConexion> {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
-              Text(widget.error, textAlign: TextAlign.center, style: const TextStyle(color: Colors.black87)),
-              if (!kIsWeb) ...[
-                const SizedBox(height: 6),
-                Text(
-                  'Servidor actual: ${Api.i.servidor}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 12, color: Colors.grey),
-                ),
-              ],
+              Text(
+                widget.error,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.black87),
+              ),
               const SizedBox(height: 16),
               Wrap(
                 spacing: 8,
@@ -347,18 +328,10 @@ class _VistaErrorConexionState extends State<_VistaErrorConexion> {
                       icon: _buscando
                           ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.wifi_find, size: 18),
-                      label: Text(_buscando ? 'Buscando…' : 'Buscar servidor'),
+                      label: Text(_buscando ? 'Conectando…' : 'Conectar de nuevo'),
                     ),
                 ],
               ),
-              if (!kIsWeb) ...[
-                const SizedBox(height: 6),
-                TextButton.icon(
-                  onPressed: _buscando ? null : _configurar,
-                  icon: const Icon(Icons.settings_outlined, size: 18),
-                  label: const Text('Cambiar IP del servidor'),
-                ),
-              ],
             ],
           ),
         ),
@@ -381,7 +354,11 @@ class EtiquetaStock extends StatelessWidget {
         : Colors.green;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(color: color.shade50, borderRadius: BorderRadius.circular(12), border: Border.all(color: color.shade100)),
+      decoration: BoxDecoration(
+        color: color.shade50,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.shade100),
+      ),
       child: Text(
         '$stock und',
         style: TextStyle(color: color.shade800, fontWeight: FontWeight.w600, fontSize: 12),

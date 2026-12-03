@@ -59,3 +59,5 @@ CelesteBoutique.apk
 api.pid
 api.log
 api/app/
+despliegue/
+.secreto_wasmer
